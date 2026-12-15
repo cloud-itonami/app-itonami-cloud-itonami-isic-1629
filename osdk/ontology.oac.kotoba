@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-1629
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.woodcorkstrawproductsshopplantoperations.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-1629")
+  (:iri-base "https://itonami.cloud/ns/wood-cork-straw-products-shop-plant-operations#")
+
+  (class :wood-cork-straw-products-shop-plant-operations/ProductionBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:wood-cork-straw-products-shop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :wood-cork-straw-products-shop-plant-operations/batchId)
+    (:required [:wood-cork-straw-products-shop-plant-operations/batchId :wood-cork-straw-products-shop-plant-operations/productCategory :wood-cork-straw-products-shop-plant-operations/unitCount :wood-cork-straw-products-shop-plant-operations/outputQualityScore :wood-cork-straw-products-shop-plant-operations/startedAt :wood-cork-straw-products-shop-plant-operations/completedAt])
+    (:invariant "A ProductionBatch must have a non-null productCategory and unitCount > 0; outputQualityScore must be in [0.0, 1.0]; completedAt must be afte")
+    (:meaning "governed-artifact"))
+
+  (class :wood-cork-straw-products-shop-plant-operations/ManufacturingEquipment
+    (:extends [:kotoba/Resource])
+    (:implements [:wood-cork-straw-products-shop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :wood-cork-straw-products-shop-plant-operations/equipmentId)
+    (:required [:wood-cork-straw-products-shop-plant-operations/equipmentId :wood-cork-straw-products-shop-plant-operations/equipmentType :wood-cork-straw-products-shop-plant-operations/lastMaintenanceAt :wood-cork-straw-products-shop-plant-operations/operationalStatus :wood-cork-straw-products-shop-plant-operations/isSafetyCertified :wood-cork-straw-products-shop-plant-operations/batchId])
+    (:invariant "A ManufacturingEquipment must have a valid equipmentType from {cutting-lathe, molding-press, weaving-loom}; isSafetyCertified must be true f")
+    (:meaning "governed-artifact"))
+
+  (class :wood-cork-straw-products-shop-plant-operations/SafetyConcern
+    (:extends [:kotoba/Resource])
+    (:implements [:wood-cork-straw-products-shop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :wood-cork-straw-products-shop-plant-operations/concernId)
+    (:required [:wood-cork-straw-products-shop-plant-operations/concernId :wood-cork-straw-products-shop-plant-operations/concernType :wood-cork-straw-products-shop-plant-operations/severityLevel :wood-cork-straw-products-shop-plant-operations/reportedAt :wood-cork-straw-products-shop-plant-operations/isResolved :wood-cork-straw-products-shop-plant-operations/equipmentId :wood-cork-straw-products-shop-plant-operations/sessionId])
+    (:invariant "A SafetyConcern must have severityLevel in [1, 5]; if isResolved is true then a resolution timestamp must exist; concernType must be from {m")
+    (:meaning "governed-artifact"))
+
+  (class :wood-cork-straw-products-shop-plant-operations/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:wood-cork-straw-products-shop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :wood-cork-straw-products-shop-plant-operations/orderId)
+    (:required [:wood-cork-straw-products-shop-plant-operations/orderId :wood-cork-straw-products-shop-plant-operations/destinationRegion :wood-cork-straw-products-shop-plant-operations/totalUnits :wood-cork-straw-products-shop-plant-operations/shippedAt :wood-cork-straw-products-shop-plant-operations/isDelivered :wood-cork-straw-products-shop-plant-operations/batchId])
+    (:invariant "A ShipmentOrder must have totalUnits > 0 and a non-null destinationRegion; shippedAt must be set before isDelivered can be true.")
+    (:meaning "governed-artifact"))
+
+  (class :wood-cork-straw-products-shop-plant-operations/OperatorSession
+    (:extends [:kotoba/Resource])
+    (:implements [:wood-cork-straw-products-shop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :wood-cork-straw-products-shop-plant-operations/sessionId)
+    (:required [:wood-cork-straw-products-shop-plant-operations/sessionId :wood-cork-straw-products-shop-plant-operations/operatorName :wood-cork-straw-products-shop-plant-operations/sessionStartedAt :wood-cork-straw-products-shop-plant-operations/sessionEndedAt :wood-cork-straw-products-shop-plant-operations/isActive])
+    (:invariant "An AuditLedgerEntry is append-only: once isImmutable is true, no field may be modified; recordedAt must be monotonically non-decreasing with")
+    (:meaning "governed-artifact"))
+
+  (class :wood-cork-straw-products-shop-plant-operations/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:wood-cork-straw-products-shop-plant-operations/DomainGovernedArtifact])
+    (:primary-key :wood-cork-straw-products-shop-plant-operations/entryId)
+    (:required [:wood-cork-straw-products-shop-plant-operations/entryId :wood-cork-straw-products-shop-plant-operations/eventType :wood-cork-straw-products-shop-plant-operations/recordedAt :wood-cork-straw-products-shop-plant-operations/governorDecision :wood-cork-straw-products-shop-plant-operations/isImmutable :wood-cork-straw-products-shop-plant-operations/batchId])
+    (:invariant "An OperatorSession must have a non-null operatorName; isActive must be true only if sessionEndedAt is null; sessionEndedAt must be after ses")
+    (:meaning "governed-artifact"))
+
+  (relation :wood-cork-straw-products-shop-plant-operations/batchUsesEquipment
+    (:from :wood-cork-straw-products-shop-plant-operations/ProductionBatch)
+    (:to :wood-cork-straw-products-shop-plant-operations/ManufacturingEquipment)
+    (:foreign-key :wood-cork-straw-products-shop-plant-operations/batchId))
+
+  (relation :wood-cork-straw-products-shop-plant-operations/equipmentHasConcern
+    (:from :wood-cork-straw-products-shop-plant-operations/ManufacturingEquipment)
+    (:to :wood-cork-straw-products-shop-plant-operations/SafetyConcern)
+    (:foreign-key :wood-cork-straw-products-shop-plant-operations/equipmentId))
+
+  (relation :wood-cork-straw-products-shop-plant-operations/batchFulfillsOrder
+    (:from :wood-cork-straw-products-shop-plant-operations/ProductionBatch)
+    (:to :wood-cork-straw-products-shop-plant-operations/ShipmentOrder)
+    (:foreign-key :wood-cork-straw-products-shop-plant-operations/batchId))
+
+  (relation :wood-cork-straw-products-shop-plant-operations/operatorRaisedConcern
+    (:from :wood-cork-straw-products-shop-plant-operations/OperatorSession)
+    (:to :wood-cork-straw-products-shop-plant-operations/SafetyConcern)
+    (:foreign-key :wood-cork-straw-products-shop-plant-operations/sessionId))
+
+  (relation :wood-cork-straw-products-shop-plant-operations/eventLedgerEntry
+    (:from :wood-cork-straw-products-shop-plant-operations/ProductionBatch)
+    (:to :wood-cork-straw-products-shop-plant-operations/AuditLedgerEntry)
+    (:foreign-key :wood-cork-straw-products-shop-plant-operations/batchId))
+
+  (action :wood-cork-straw-products-shop-plant-operations/log-production-batch
+    (:target :wood-cork-straw-products-shop-plant-operations/ProductionBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update a production batch record with product-spec, unit-count, and output-quality data for a wood/cork/straw products manufacturing run."))
+
+  (action :wood-cork-straw-products-shop-plant-operations/schedule-equipment-maintenance
+    (:target :wood-cork-straw-products-shop-plant-operations/ManufacturingEquipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update the maintenance schedule for a cutting lathe, molding press, or weaving loom and set its operational status accordingly."))
+
+  (action :wood-cork-straw-products-shop-plant-operations/flag-safety-concern
+    (:target :wood-cork-straw-products-shop-plant-operations/SafetyConcern)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Raise a new materials-safety or equipment-safety concern with severity classification for follow-up resolution."))
+
+  (action :wood-cork-straw-products-shop-plant-operations/dispatch-shipment-order
+    (:target :wood-cork-straw-products-shop-plant-operations/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a shipment order as dispatched, recording the destination region and total unit count for outbound wood/cork/straw products."))
+
+  (action :wood-cork-straw-products-shop-plant-operations/append-audit-ledger-entry
+    (:target :wood-cork-straw-products-shop-plant-operations/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable entry to the append-only audit ledger capturing a governance decision or operational event."))
+
+  (action :wood-cork-straw-products-shop-plant-operations/start-operator-session
+    (:target :wood-cork-straw-products-shop-plant-operations/OperatorSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a new operator session for a qualified shop operator to begin interacting with plant operations coordination."))
+
+)
